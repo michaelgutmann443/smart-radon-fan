@@ -54,10 +54,10 @@
 <main class="fw-main">
   <div class="fw-eyebrow">SmRF Mini · Installer resources</div>
   <h1 class="fw-title">Firmware updates, made simple.</h1>
-  <p class="fw-lead">SmRF Mini is being designed for wireless firmware updates using an iPhone and Nordic Semiconductor's nRF Connect Device Manager. No laptop or developer tools should be needed for a field update.</p>
+  <p class="fw-lead">SmRF Mini engineering firmware can now be updated wirelessly from an iPhone using Nordic Semiconductor's nRF Connect Device Manager. This workflow has been validated on a bench-test unit; field release approval remains pending.</p>
   <div class="fw-note" role="status">
     <strong>Production firmware downloads are not available yet.</strong>
-    <p>SmRF Mini is undergoing bench validation. Development-signed test packages are <strong>not approved for field installation</strong>. This page will provide approved release packages and version-specific instructions when they are ready.</p>
+    <p>SmRF Mini is undergoing bench and hardware fail-safe validation. The current engineering beta is <strong>v0.34.5</strong>, tested through authenticated iPhone Bluetooth DFU and on-device checks. Development-signed test packages are <strong>not approved for field installation or unattended radon mitigation</strong>. Approved production downloads will be listed separately when available.</p>
   </div>
   <section class="fw-download" aria-labelledby="bench-downloads">
     <h2 id="bench-downloads">Bench-test firmware downloads</h2>
@@ -65,7 +65,7 @@
     <div id="fw-latest" aria-live="polite">
       <p>Checking whether the latest bench package is available on this website…</p>
     </div>
-    <p class="fw-download-meta">Previous bench package: <a class="fw-link" href="../updates/bench/SmRF-Mini-V0.32.6-BENCH.zip?v=b9edc3f" download="SmRF-Mini-V0.32.6-BENCH.zip">V0.32.6 ZIP</a> (development only). Do not downgrade or install a mismatched firmware version.</p>
+    <p class="fw-download-meta">Archived earlier bench package: <a class="fw-link" href="../updates/bench/SmRF-Mini-V0.32.6-BENCH.zip?v=b9edc3f" download="SmRF-Mini-V0.32.6-BENCH.zip">V0.32.6 ZIP</a> (development only). Do not downgrade or install a mismatched firmware version.</p>
     <p class="fw-small">On your iPhone, tap the download link, save the ZIP in Files (do not unzip), and select that file in nRF Connect Device Manager. Keep <strong>Erase Application Settings</strong> off. Only update a disconnected bench controller.</p>
   </section>
   <div class="fw-grid">
@@ -78,14 +78,14 @@
     <section class="fw-card">
       <h2>How pairing works</h2>
       <p>When the phone requests authenticated Bluetooth pairing, Mini displays a six-digit passkey on its LCD. Enter that code on the iPhone.</p>
-      <p class="fw-small">Non-bondable pairing and the connection after a firmware restart are still being validated. A second pairing request may be necessary during an update.</p>
+      <p class="fw-small">Authenticated pairing and DFU confirmation have been exercised successfully with engineering beta v0.34.5. A new pairing request may occur after reconnecting.</p>
     </section>
   </div>
   <section class="fw-section" aria-labelledby="workflow">
-    <h2 id="workflow">Planned iPhone update procedure</h2>
-    <p>These are the intended steps once an approved production release is published. Exact app selections and confirmation steps will be finalized after field validation.</p>
+    <h2 id="workflow">iPhone bench-update procedure</h2>
+    <p>These are the steps used in successful v0.34.5 bench testing. For future production installations, follow the instructions specific to the approved release.</p>
     <ol class="fw-steps">
-      <li><strong>Download the approved firmware.</strong> Open this page in Safari and save the release ZIP into the iPhone's Files app. Do not unzip it.</li>
+      <li><strong>Download the appropriate bench firmware.</strong> On a bench-test unit only, open this page in Safari and save the ZIP to the iPhone's Files app. Do not unzip it.</li>
       <li><strong>Connect to SmRF Mini.</strong> Open nRF Connect Device Manager, select SmRF-Mini, and enter the six-digit code displayed on Mini's LCD if requested.</li>
       <li><strong>Select the update package.</strong> In the app's Image screen, select the downloaded ZIP. Keep <em>Erase Application Settings</em> switched off unless the official release instructions explicitly require otherwise.</li>
       <li><strong>Install and verify.</strong> Follow the release-specific upgrade mode. Allow Mini to reboot and reconnect; complete confirmation if prompted. Verify the new firmware is shown as <strong>Active</strong> and <strong>Confirmed</strong>.</li>
@@ -95,7 +95,7 @@
   <section class="fw-section">
     <h2>Release availability</h2>
     <p><span class="fw-status">Development validation in progress</span></p>
-    <p>There is currently no approved SmRF Mini production firmware package to download. A future release listing will show the firmware version, release date, file, and instructions.</p>
+    <p>Engineering beta v0.34.5 has passed initial authenticated Bluetooth DFU and on-device regression testing. Independent fail-safe hardware, alarm behavior and production qualification remain in progress. No production firmware package is approved yet.</p>
     <p class="fw-small">Bench firmware may use development signing keys and is not intended for field deployment. Do not interrupt a firmware update or power-cycle a device running an unconfirmed test image without following the recovery instructions.</p>
   </section>
   <section class="fw-section">
@@ -112,6 +112,7 @@
 (function () {
   var panel = document.getElementById('fw-latest');
   var candidates = [
+    {version:'0.34.5', file:'../updates/bench/SmRF-Mini-V0.34.5-BENCH.zip?v=mini-v0345', sha256:'1614bb1a2d8b766d9d3bd041c92104068c36ba4279a9ef5d12bc58855e000ea6'},
     {version:'0.32.7', file:'../updates/bench/SmRF-Mini-V0.32.7-BENCH.zip?v=mini-v0327'},
     {version:'0.32.6', file:'../updates/bench/SmRF-Mini-V0.32.6-BENCH.zip?v=b9edc3f'}
   ];
@@ -136,7 +137,8 @@
       anchor.textContent = 'Download V' + candidate.version + ' ZIP';
       var note = document.createElement('div');
       note.className = 'fw-download-meta';
-      note.textContent = 'Save the ZIP directly to your iPhone Files app. Development-signed; bench testing only.';
+      note.textContent = 'Save the ZIP directly to your iPhone Files app. Development-signed; bench testing only.' + (candidate.sha256 ? ' ZIP SHA-256: ' + candidate.sha256 : '');
+      note.style.overflowWrap = 'anywhere';
       panel.replaceChildren(heading, anchor, note);
     }).catch(function () { showAt(index + 1); });
   }
