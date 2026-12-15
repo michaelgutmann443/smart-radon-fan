@@ -54,16 +54,17 @@ footer{font-size:13px;color:var(--muted);margin-top:19px}
 <span><i style="background:var(--fan)"></i>Commanded fan % (right scale)</span>
 <span><i style="background:var(--target)"></i>Current target</span></div>
 <div class="chart-view"><svg id="chart" role="img" aria-label="Time-series chart of six-hour radon concentration and fan command percentage"></svg></div>
-<p class="note">Gaps are not filled with invented readings. Sensor-unavailable records show no radon point. The nominal interval describes the current setting; if the setting changed, recorded timestamps are used.</p>
+<p class="note">Gaps are not filled with invented readings. Sensor-unavailable records show no radon point. The nominal interval describes the current setting; if the setting changed, recorded timestamps are used. Chart times are Pacific (PST/PDT); date-only ticks mark local midnight. On narrow screens, scroll the chart horizontally to see the right-hand scale.</p>
 </section>
 <section class="panel"><h2>Measurements</h2><button type="button" id="csv-btn">Export CSV</button>
 <p class="note">CSV includes Pacific local date/time (PST or PDT) alongside the original UTC seconds.</p>
-<div class="scroll"><table><thead><tr><th>Time (local)</th><th>6h radon (pCi/L)</th><th>Fan command</th></tr></thead>
+<div class="scroll"><table><thead><tr><th>Time (Pacific)</th><th>6h radon (pCi/L)</th><th>Fan command</th></tr></thead>
 <tbody id="rows"></tbody></table></div></section>
 </div>
 <footer>The QR data is decoded locally in this browser from the link fragment; this page does not upload the measurements. Anyone with the complete QR link can read the included data. Residential Radon Solutions, LLC.</footer>
 </main><script src="assets/smrf-qr-v3.js"></script>
 <script src="assets/smrf-qr-pacific.js"></script>
+<script src="assets/smrf-qr-chart-time.js"></script>
 <script src="assets/smrf-qr-fan.js"></script>
 <script>
 (function(){'use strict';
@@ -72,7 +73,7 @@ let report=null;
 function svg(tag,attrs){const n=document.createElementNS(ns,tag);
 for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));return n}
 function txt(x,y,value,anchor='middle'){const t=svg('text',{x,y,'text-anchor':anchor});t.textContent=value;return t}
-function fmt(t){return new Date(t*1000).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function fmt(t){return SmrfQrChartTime.format(t)}
 function error(s){$('status').hidden=false;$('dashboard').hidden=true;$('status').textContent=s;}
 function chart(r){
  const s=$('chart');s.replaceChildren();
@@ -95,10 +96,12 @@ function chart(r){
  s.append(svg('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:'#8296a8'}));
  s.append(txt(24,18,'Radon (pCi/L)','start'));
  s.append(txt(W-18,18,'Fan %','end'));
- for(let j=0;j<=4;j++){
-  const v=earliest+(right-earliest)*j/4,x=xx(v);
-  s.append(txt(x,H-32,new Date(v*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'})));
-  s.append(txt(x,H-14,new Date(v*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})));
+ for(const tick of SmrfQrChartTime.buildTicks(earliest,latest,r.intervalHours)){
+  const x=xx(tick.utcSeconds);
+  const anchor=x-L<40?'start':W-R-x<40?'end':'middle';
+  s.append(svg('line',{x1:x,y1:H-B,x2:x,y2:H-B+5,stroke:'#8296a8'}));
+  s.append(txt(x,H-32,tick.date,anchor));
+  if(tick.time!==null)s.append(txt(x,H-14,tick.time,anchor));
  }
  const makeLine=(y,color,width,dash)=>s.append(svg('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:color,'stroke-width':width,'stroke-dasharray':dash||''}));
  makeLine(yr(r.target),'#2f9870',2,'8 6');
